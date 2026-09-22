@@ -2,8 +2,7 @@
 
 A small PowerShell tool that watches the Spotify desktop app's window
 title and automatically restarts Spotify when it detects a specific
-condition — originally built to auto-skip past problematic
-tracks/ads by force-restarting the app.
+condition — originally built to auto-skip past ads by force-restarting the app.
 
 Works with both the regular (non-Store) Spotify installer and the
 Microsoft Store version.
