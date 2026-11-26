@@ -118,12 +118,40 @@ $lastTitle = $null
 $spotifyExePath = $null
 
 if ($killSpotifyOnScriptExit) {
-    # Covers the window being closed via the X button. Uses a plain
-    # taskkill call rather than the Stop-SpotifyProcesses function,
-    # since this event runs outside the script's normal scope.
-    Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
-        taskkill /F /IM Spotify.exe /T 2>$null
-    } | Out-Null
+    # Covers the window being closed via the X button. PowerShell
+    # doesn't run 'finally' blocks or its Exiting event in that case,
+    # so we ask Windows directly to notify us when the console is
+    # closing (it gives us a few seconds), and run taskkill from C#.
+    # Ctrl+C is left alone here; the 'finally' block below handles it.
+    Add-Type -TypeDefinition @"
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+public static class ConsoleCloseHandler {
+    private delegate bool HandlerRoutine(int ctrlType);
+    [DllImport("kernel32.dll")]
+    private static extern bool SetConsoleCtrlHandler(HandlerRoutine handler, bool add);
+    private static HandlerRoutine _handler; // keeps the callback alive
+    public static void Register() {
+        if (_handler != null) return;
+        _handler = OnCtrl;
+        SetConsoleCtrlHandler(_handler, true);
+    }
+    private static bool OnCtrl(int ctrlType) {
+        const int CTRL_CLOSE_EVENT = 2;
+        if (ctrlType == CTRL_CLOSE_EVENT) {
+            try {
+                var psi = new ProcessStartInfo("taskkill", "/F /IM Spotify.exe /T");
+                psi.CreateNoWindow = true;
+                psi.UseShellExecute = false;
+                using (var p = Process.Start(psi)) { p.WaitForExit(4000); }
+            } catch { }
+        }
+        return false; // let Windows/PowerShell continue as normal
+    }
+}
+"@
+    [ConsoleCloseHandler]::Register()
 }
 
 if ($launchOnStartupIfNotRunning) {
