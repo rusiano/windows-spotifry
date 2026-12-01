@@ -1,8 +1,14 @@
-# Windows Spotifry: Spotify Auto-Restarter (Windows)
+# spotiFRY (Windows)
 
 A small tool that watches the Spotify app on your Windows PC. When it
-detects that Spotify is no longer showing a normal song, it closes
-Spotify and opens it again, then presses Play for you.
+detects that Spotify is playing an ad instead of a song, it reacts in
+one of two ways (you choose which):
+
+- **mute-ad** (the default): Spotify is muted while the ad plays and
+  unmuted as soon as the next song starts. Only Spotify goes quiet;
+  your other apps keep their sound.
+- **close-open**: Spotify is closed and opened again, then the tool
+  presses Play for you.
 
 You don't need any programming knowledge to use it. Follow the steps
 below in order and you'll be set up in about 5 minutes.
@@ -32,9 +38,8 @@ below in order and you'll be set up in about 5 minutes.
    > Don't leave it in Downloads. If you delete or move the folder
    > later, your shortcut will stop working.
 
-Inside the folder you should see a file called
-**spotify-auto-restarter** (it may show as
-`spotify-auto-restarter.ps1`).
+Inside the folder you should see a file called **spotiFRY** (it may
+show as `spotiFRY.ps1`).
 
 ---
 
@@ -43,8 +48,7 @@ Inside the folder you should see a file called
 Windows blocks files downloaded from the internet until you say
 they're OK.
 
-1. **Right-click** `spotify-auto-restarter` and choose
-   **Properties**.
+1. **Right-click** `spotiFRY` and choose **Properties**.
 2. At the bottom of the **General** tab, look for a line that says
    *"This file came from another computer..."* with an
    **Unblock** checkbox.
@@ -62,7 +66,7 @@ pin to your taskbar.
 
 ### Step A: Copy the file's location
 
-1. In the folder, **right-click** `spotify-auto-restarter` and choose
+1. In the folder, **right-click** `spotiFRY` and choose
    **Copy as path**.
    - On Windows 10, hold **Shift** while you right-click to see
      this option.
@@ -84,22 +88,21 @@ pin to your taskbar.
    The whole line should now look something like this:
 
    ```
-   powershell.exe -NoExit -ExecutionPolicy Bypass -File "C:\Users\YourName\Documents\Spotify Auto-Restarter\spotify-auto-restarter.ps1"
+   powershell.exe -NoExit -ExecutionPolicy Bypass -File "C:\Users\YourName\Documents\spotiFRY\spotiFRY.ps1"
    ```
 
    > ⚠️ Check that there's a **space** before the first `"`, and that
    > the path is wrapped in quote marks `" "`.
 
-4. Click **Next**, type a name like `Spotify Auto-Restarter`, and
-   click **Finish**.
+4. Click **Next**, type a name like `spotiFRY`, and click **Finish**.
 
-### Step C (optional): Give it the Spotify-style icon
+### Step C (optional): Give it the spotiFRY icon
 
 1. **Right-click** the new shortcut, choose **Properties**, then
    click **Change Icon...**
    (If Windows shows a warning message, click **OK**.)
 2. Click **Browse...**, go to the tool's folder, and pick
-   `spotify-auto-restarter.ico`.
+   `spotiFRY.ico`.
    > If you can't see the `.ico` file, change the file-type drop-down
    > at the bottom-right of the window to **All Files**.
 3. Click **OK**, then **OK** again.
@@ -117,7 +120,7 @@ pin to your taskbar.
 
 - Double-click your shortcut (or click it on the taskbar).
 - A **blue PowerShell window** opens and says
-  *"Spotify Auto-Restarter running."*
+  *"spotiFRY running in 'mute-ad' mode."*
 - If Spotify isn't already open, the tool opens it for you. Then
   press Play in Spotify as usual.
 
@@ -125,9 +128,14 @@ pin to your taskbar.
 
 - **Leave the blue window open.** You can **minimize** it (the `_`
   button at the top right) so it's out of the way.
-- The window lists each song as it changes. That's normal, and it's
-  how you know the tool is working.
-- When the tool restarts Spotify, you'll see red and green messages.
+- The window lists each song as it changes, in white. Ad titles are
+  shown in dark grey. That's normal, and it's how you know the tool is
+  working.
+- In **mute-ad** mode, when an ad starts you'll see a red
+  *"Ad detected"* line, then a yellow *"Spotify muted"* line. Spotify stays silent until the ad ends, then
+  a green *"Spotify unmuted"* line appears and the music comes back.
+  The ad still plays, you just don't hear it.
+- In **close-open** mode, you'll see red and green messages instead.
   Spotify will close, reopen, and start playing again by itself after
   about 10 seconds. **Don't touch anything during those seconds.**
 
@@ -140,7 +148,7 @@ Do either of these:
 
 > ℹ️ **Stopping the tool also closes Spotify.** This is on purpose.
 > If you'd rather keep Spotify open, see "Changing the settings"
-> below.
+> below. Either way, Spotify is always unmuted when the tool stops.
 
 ---
 
@@ -150,26 +158,28 @@ Do either of these:
 |---|---|
 | The blue window flashes and disappears immediately | Your shortcut was typed slightly wrong. Right-click it, choose **Properties**, and compare the **Target** box against Step B. The most common mistake is a missing space or missing quote marks. |
 | Red text saying the script *"is not digitally signed"* or *"running scripts is disabled"* | Repeat **Part 2** (Unblock), and make sure you're starting it from the shortcut, not by double-clicking the `.ps1` file directly. |
-| Double-clicking `spotify-auto-restarter.ps1` opens it in Notepad | That's normal Windows behavior. Use the shortcut from Part 3 instead. Or, right-click the file and choose **Run with PowerShell**. |
-| Spotify keeps restarting over and over, non-stop | Close the blue window to stop it. Then see **"Spotify keeps restarting when paused"** below. |
+| Double-clicking `spotiFRY.ps1` opens it in Notepad | That's normal Windows behavior. Use the shortcut from Part 3 instead. Or, right-click the file and choose **Run with PowerShell**. |
+| Red text saying *"Unknown $adMode"* | The `$adMode` setting is misspelled. It must be exactly `"mute-ad"` or `"close-open"`, with the quote marks. |
+| Spotify stays silent after an ad | Spotify may be muted in the Windows Volume Mixer. Stop and restart the tool (it unmutes Spotify when it starts), or right-click the speaker icon by the clock, open **Volume mixer**, and unmute Spotify. |
+| You hear the last second of an ad when the song starts | Raise `$unmuteDelaySeconds` in the settings, for example to `1`. |
+| Spotify keeps getting muted, or keeps restarting, when paused | See **"Spotify reacts when paused"** below. |
 | It says *"Access is denied"* or *"Try running this script from an elevated (Administrator) PowerShell"* | Right-click your shortcut and choose **Run as administrator**. |
 | It says *"Could not find Spotify"* or *"Could not relaunch Spotify"* | Open Spotify yourself first, then start the tool. It learns where Spotify is installed from the running app. |
-| Spotify reopens but doesn't start playing | Your PC was probably slow to load Spotify. Just press Play. You can also give it more time in the settings (`$playKeyDelaySeconds`). |
-| After a restart, a YouTube video or other app started playing instead of Spotify | The tool presses your keyboard's Play/Pause button, and Windows sends that to whichever app is playing media. Pause or close other media apps while using this tool. |
+| (close-open) Spotify reopens but doesn't start playing | Your PC was probably slow to load Spotify. Just press Play. You can also give it more time in the settings (`$playKeyDelaySeconds`). |
+| (close-open) After a restart, a YouTube video or other app started playing instead of Spotify | The tool presses your keyboard's Play/Pause button, and Windows sends that to whichever app is playing media. Pause or close other media apps, or use **mute-ad** mode. |
 | Nothing happens and no song names appear in the blue window | Make sure Spotify's window is open or minimized to the taskbar, not closed to the system tray (the small icons by the clock). |
 
-### Spotify keeps restarting when paused
+### Spotify reacts when paused
 
 When Spotify is paused, its window title changes to something like
 *"Spotify Premium"*. The tool knows to ignore the English versions.
 If your Spotify is in another language, or Spotify changed its
-wording, the tool may not recognise it.
+wording, the tool may mistake the paused screen for an ad.
 
 To fix it:
 
-1. Look at the blue window. Just before the red *"Restarting
-   Spotify..."* line, it shows the exact title it saw, in quotes.
-   Write it down exactly.
+1. Look at the blue window. On the *"Ad detected"* line, it shows
+   the exact title it saw, in quotes. Write it down exactly.
 2. Follow **"Changing the settings"** below, and add that title to
    the `$ignoredTitles` list.
 
@@ -181,22 +191,31 @@ All settings are at the very top of the script, between the lines
 `# ---- CONFIG ----` and `# ---- END CONFIG ----`.
 
 1. **Stop the tool first** if it's running.
-2. Right-click `spotify-auto-restarter`, choose **Open with**, then
-   **Notepad**.
+2. Right-click `spotiFRY`, choose **Open with**, then **Notepad**.
 3. Change **only** the value after the `=` sign. Leave everything
    else as it is.
    - `$true` means **on**, `$false` means **off**. Keep the `$`.
    - Numbers are in seconds.
+   - Text values go in quote marks, like `"mute-ad"`.
 4. Save with **Ctrl + S**, close Notepad, and start the tool again.
 
 | Setting | What it does | Default |
 |---|---|---|
+| `$adMode` | What to do when an ad plays: `"mute-ad"` mutes Spotify until the next song, `"close-open"` closes and reopens Spotify. | `"mute-ad"` |
 | `$checkIntervalSeconds` | How often it checks Spotify, in seconds. Lower numbers react faster but use a little more of your computer's power. | `0.5` |
-| `$sendPlayAfterRestart` | Press Play automatically after restarting Spotify. | `$true` |
-| `$playKeyDelaySeconds` | How long to wait for Spotify to load before pressing Play. Raise this if playback doesn't resume on a slower PC. | `6` |
+| `$unmuteDelaySeconds` | (mute-ad) How long to wait after the song starts before unmuting. | `0` |
+| `$restartDelaySeconds` | (close-open) Pause between closing and reopening Spotify. | `2` |
+| `$sendPlayAfterRestart` | (close-open) Press Play automatically after restarting Spotify. | `$true` |
+| `$playKeyDelaySeconds` | (close-open) How long to wait for Spotify to load before pressing Play. Raise this if playback doesn't resume on a slower PC. | `6` |
 | `$launchOnStartupIfNotRunning` | Open Spotify when you start the tool, if it isn't open already. | `$true` |
 | `$killSpotifyOnScriptExit` | Close Spotify when you stop the tool. Set to `$false` to keep Spotify open. | `$true` |
-| `$ignoredTitles` | Window titles that should **never** cause a restart. | `"Spotify Free"`, `"Spotify Premium"`, `"Spotify"` |
+| `$ignoredTitles` | Window titles that should **never** count as an ad. | `"Spotify Free"`, `"Spotify Premium"`, `"Spotify"` |
+
+**Switching to close-open mode:** change the line to:
+
+```powershell
+$adMode = "close-open"
+```
 
 **Adding a title to `$ignoredTitles`:** put it in quote marks and
 add a comma after the line above it. For example:
@@ -223,17 +242,25 @@ start again. Your settings are the only thing you'd lose.
 Spotify's window title normally shows `Artist Name - Track Name`.
 The tool checks that title twice a second. If the title ever
 appears **without** a ` - ` in it, and it isn't one of the ignored
-titles, the tool treats that as the signal. It force-closes
-Spotify, reopens it, and presses the Play/Pause media key.
+titles, the tool treats that as an ad.
+
+- In **mute-ad** mode it mutes Spotify the same way the Windows
+  Volume Mixer does (only Spotify, not your whole PC), and unmutes it
+  when a title with ` - ` comes back.
+- In **close-open** mode it force-closes Spotify, reopens it, and
+  presses the Play/Pause media key.
 
 ## Good to know
 
 - This depends on how Spotify names its window, which Spotify
   doesn't officially promise to keep the same. A future Spotify
   update could stop it from working.
-- Spotify is closed forcefully, the same as ending it in Task
-  Manager. This is harmless, but Spotify doesn't get a chance to
-  save anything first.
+- In mute-ad mode the ad still plays in silence, so you wait for it
+  to finish. Close-open mode usually skips it, but interrupts the
+  music for about 10 seconds.
+- In close-open mode Spotify is closed forcefully, the same as ending
+  it in Task Manager. This is harmless, but Spotify doesn't get a
+  chance to save anything first.
 - Tested on Windows 10 and 11, with both the Microsoft Store and
   regular versions of Spotify.
 
@@ -242,11 +269,11 @@ Spotify, reopens it, and presses the Play/Pause media key.
 You can run it straight from a PowerShell prompt:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\spotify-auto-restarter.ps1
+powershell -ExecutionPolicy Bypass -File .\spotiFRY.ps1
 ```
 
-The trigger condition (title has no ` - `) is in the main loop and
-can be changed to match any pattern you want.
+The ad condition (title has no ` - `) is in the main loop and can be
+changed to match any pattern you want.
 
 ## License
 
