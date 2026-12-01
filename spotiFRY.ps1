@@ -396,6 +396,7 @@ try {
         if ($lastState -eq "song") { $musicSeconds += $elapsed }
         elseif ($lastState -eq "ad") { $adSeconds += $elapsed }
         $currentState = $null
+        $isNewSong = $false
 
         $proc = Get-Process -Name "Spotify" -ErrorAction SilentlyContinue |
                 Where-Object { $_.MainWindowTitle -ne "" } |
@@ -440,8 +441,10 @@ try {
 
                 # Count a song each time a new track starts (not when the
                 # same one resumes), and an ad each time the ad title changes.
+                # The song is added further down, after the stats line, so
+                # the song that ends an ad break belongs to the next round.
                 if ($isSong -and ($title -ne $lastSongTitle)) {
-                    $songCount++
+                    $isNewSong = $true
                     $lastSongTitle = $title
                 } elseif ($isAd) {
                     $adCount++
@@ -484,6 +487,8 @@ try {
                     Write-SessionStats
                 }
             }
+
+            if ($isNewSong) { $songCount++ }
         }
 
         $lastState = $currentState
